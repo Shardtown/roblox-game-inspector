@@ -1,0 +1,14 @@
+{
+  "name": "roblox-game-tools",
+  "owner": {
+    "name": "Roblox Game Inspector contributors"
+  },
+  "plugins": [
+    {
+      "name": "roblox-inspector",
+      "source": "./plugins/roblox-inspector",
+      "description": "Evidence-first Roblox game audits, corrective workflows, QA and launch readiness.",
+      "version": "0.1.0"
+    }
+  ]
+}

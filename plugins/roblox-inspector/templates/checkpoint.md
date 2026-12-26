@@ -1,0 +1,12 @@
+# Checkpoint
+- Run id / timestamp / target build:
+- Mode and approved scope:
+- Last completed batch:
+- Coverage observed/planned:
+- Stable finding IDs:
+- Files modified (if approved):
+- Rollback location:
+- Pending tests:
+- Decisions and gates:
+- Tool/access limitations:
+- Next exact action:

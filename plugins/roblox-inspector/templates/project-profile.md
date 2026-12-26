@@ -1,0 +1,13 @@
+# Local project profile (never commit private data)
+- Game and genre:
+- Target place/universe (local only):
+- Published build / draft build:
+- Main gameplay loop:
+- Supported devices / languages / player cap:
+- Creative constraints:
+- Paid rights and migration constraints:
+- Allowed operations (default read-only game):
+- Test profile isolation and rollback:
+- Known prior findings and evidence:
+- Available MCP / logs / private service test access:
+- Relevant metrics and dates:
