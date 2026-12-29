@@ -52,8 +52,8 @@ class LedgerTests(unittest.TestCase):
         i.report(self.root)
         for f in ("findings.csv","checks.csv","report.md","dashboard.html"):
             self.assertTrue((self.root/f).is_file())
-        self.assertNotIn("<script>",(self.root/"dashboard.html").read_text())
-        self.assertIn("'=1+1",(self.root/"findings.csv").read_text())
+        self.assertNotIn("<script>",(self.root/"dashboard.html").read_text(encoding="utf-8"))
+        self.assertIn("'=1+1",(self.root/"findings.csv").read_text(encoding="utf-8"))
 
 class MetricsTests(unittest.TestCase):
     def test_rate(self):

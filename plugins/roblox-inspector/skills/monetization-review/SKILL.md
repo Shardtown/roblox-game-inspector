@@ -12,3 +12,21 @@ description: "Audit Roblox shop, game passes, developer products, regional rules
 - Compare free/paid simulated and observed progression; do not cap/revoke promised rights without owner decision. Propose retirements separately from changing price/bundle/benefits. Retired purchases and delayed receipts still need honored behavior.
 - If analytics accessible, report item impressions and purchases with actual denominator and window, conversion, net/gross differences. Don't infer optimal pricing from tiny purchase counts.
 - Provide before/after proposal, individual SKU impact, migration, rollback, requested approvals and evidence. No active catalog/price changes without explicit approval.
+
+## Start with the scanner
+If the source is available as files, run [scan.py](../../scripts/scan.py) on it with `--rule RGI004` `--rule RGI005`. Open each reported line: keep it, or discard it with a reason. Results are suspicions with `static` proof. If the source is only in Studio or Python is missing, review by hand and say the scanner was not run.
+
+## Checklist
+- [ ] One receipt handler covers every live product, including retired ones that can still arrive.
+- [ ] PurchaseGranted is returned only after a durable save.
+- [ ] The same PurchaseId processed twice grants once.
+- [ ] A player who leaves during purchase still gets the item later.
+- [ ] Game pass ownership is checked on the server.
+- [ ] Displayed price, benefit and odds match the configuration and code.
+- [ ] Paid random items respect the restrictions returned by PolicyService.
+- [ ] No fake countdown, false scarcity or offer shown right after a failure.
+
+Compare with the [avoid/prefer examples](../../references/luau-patterns.md).
+
+## Output
+One row per issue: `ID | severity | path:line | observed or suspected | impact | smallest fix | proof level`. Then list what was not reviewed and why. An empty table must still state the coverage.

@@ -2,6 +2,7 @@
 """Build a Claude Code repository ZIP and a standalone modular custom skill ZIP."""
 from pathlib import Path
 import zipfile
+import json
 import re
 import tempfile
 
@@ -9,7 +10,7 @@ R=Path(__file__).resolve().parents[1]
 P=R/"plugins/roblox-inspector"
 DIST=R/"dist"
 DIST.mkdir(exist_ok=True)
-VERSION="0.1.0"
+VERSION=json.loads((P/".claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"]
 
 def zip_dir(source,target,prefix):
     excluded={".git","dist","__pycache__",".roblox-inspector","audit-runs","reports-private"}
@@ -30,12 +31,12 @@ with tempfile.TemporaryDirectory() as td:
     routes=[]
     for f in sorted((P/"skills").glob("*/SKILL.md")):
         name=f.parent.name
-        content=f.read_text()
+        content=f.read_text(encoding="utf-8")
         # Shared protocol and other resources become one level higher from modules.
         content=re.sub(r"^---\n.*?\n---\n", "", content, flags=re.S)
-        content=content.replace("../../references/","../references/").replace("../../templates/","../templates/")
+        content=content.replace("../../references/","../references/").replace("../../templates/","../templates/").replace("../../scripts/","../scripts/")
         content=content.replace("sibling SKILL.md","module Markdown file in modules/")
-        (modules/f"{name}.md").write_text(content)
+        (modules/f"{name}.md").write_text(content,encoding="utf-8")
         routes.append(f"- {name}: [instructions](modules/{name}.md)")
     (skill/"SKILL.md").write_text("""---
 name: roblox-game-inspector
@@ -49,7 +50,7 @@ Read [the operating protocol](references/protocol.md) first. Audit only by defau
 Select mode (quick/deep/extreme/emergency/fix/verify/pre-launch/resume) and only the relevant modules. The full-review module orchestrates the others. When its instructions mention a sibling SKILL.md, use the corresponding module below. Use local templates and optional Python scripts if available; do not fabricate results.
 
 ## Modules
-"""+ "\n".join(routes)+"\n")
+"""+ "\n".join(routes)+"\n",encoding="utf-8")
     zip_dir(skill,DIST/"roblox-game-inspector-skill.zip","roblox-game-inspector")
 for p in sorted(DIST.glob("*.zip")):
     with zipfile.ZipFile(p) as z: assert z.testzip() is None

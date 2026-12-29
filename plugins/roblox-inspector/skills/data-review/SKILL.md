@@ -12,3 +12,21 @@ description: "Audit Roblox DataStore persistence, session locks, migration, tran
 - Inventory/currency operations: ownership, unique ids, duplicate requests, atomic changes or durable transaction ledger, full bag, reward reservation, failure rollback. Marketplace receipts: grant once on server, durable receipt deduplication before acknowledging success, retries/lost response, late receipts and retired SKUs; never real purchase. Preserve paid provenance.
 - Review rollback and backup integrity: verify copies, restore in separate place, gated migrations and retention policies. Never delete archives or real data without explicit authorization. Log metadata, not player secrets.
 - Deliver fault matrix with service type (mock vs real test), expected/actual, proof and open launch blockers. Any plausible loss risk is P0 until resolved/tested.
+
+## Start with the scanner
+If the source is available as files, run [scan.py](../../scripts/scan.py) on it with `--rule RGI002` `--rule RGI005`. Open each reported line: keep it, or discard it with a reason. Results are suspicions with `static` proof. If the source is only in Studio or Python is missing, review by hand and say the scanner was not run.
+
+## Checklist
+- [ ] A failed load never becomes a new profile that can be saved.
+- [ ] Saves happen on leave and on shutdown (BindToClose), and the two cannot conflict.
+- [ ] Two servers cannot write the same profile: locking or versioning is explained and tested.
+- [ ] Retries are bounded, spaced out and aware of the request budget.
+- [ ] Saved values are serializable: no Instance, Vector3, function or mixed-key table.
+- [ ] Migrations have a version number, are idempotent and keep unknown fields.
+- [ ] Trades and currency changes cannot half-complete.
+- [ ] Fault tests cover read failure, write failure, a delayed write and a sudden stop.
+
+Compare with the [avoid/prefer examples](../../references/luau-patterns.md).
+
+## Output
+One row per issue: `ID | severity | path:line | observed or suspected | impact | smallest fix | proof level`. Then list what was not reviewed and why. An empty table must still state the coverage.

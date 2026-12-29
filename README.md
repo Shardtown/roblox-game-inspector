@@ -1,20 +1,40 @@
-<div align="center">
-
 # Roblox Game Inspector
 
-**Evidence-first audits, playtesting and game optimization for Claude.**
+**Find save, security and performance problems in your Roblox game before your players do.**
 
-16 modular skills · 8 review modes · Local evidence ledger · MIT · v0.1.0
+A free, MIT-licensed plugin for Claude: a read-only Luau scanner, 16 review skills and a local evidence register. [Guide en français](docs/README.fr.md)
 
-</div>
+## See it work
 
-Roblox Game Inspector packages a practical game-review methodology for AI-assisted Roblox development. It inspects existing experiences without automatically changing them. Use it for your first release, a retention emergency, a code audit, or to resume a review after an interruption.
+This broken shop script lets the client choose its own reward:
 
-**Preview release.** It is an independent community project, not affiliated with Roblox or Anthropic. Skills are instructions, not a Roblox Studio connection. Provide an authorized Studio MCP connection, source files, screenshots, recordings or Creator Hub exports separately. The included Python tools run locally without network access.
+```lua
+sellRemote.OnServerEvent:Connect(function(player, amount)
+	player.leaderstats.Coins.Value += amount
+end)
+```
+
+The scanner points at the line and explains the fix:
+
+```text
+P0  Shop.server.luau:9  RGI004 client-value-in-arithmetic  (medium confidence)
+    Client argument 'amount' is added or subtracted directly.
+    Fix: Let the client send only an identifier or intent. Compute rewards and prices from server data.
+```
+
+Try it on the included example, or on your own Rojo project or exported scripts. You need Python 3.10+; nothing is uploaded and no file in your game is changed.
+
+```bash
+git clone https://github.com/Shardtown/roblox-game-inspector
+cd roblox-game-inspector
+python3 plugins/roblox-inspector/scripts/scan.py examples/buggy-game/src
+```
+
+[Full output for the example](examples/buggy-game/scan-output.txt)
 
 ## Install on Claude Code
 
-Once hosted, run in a Claude Code session:
+Run in a Claude Code session:
 
 ```text
 /plugin marketplace add shardtown/roblox-game-inspector
@@ -29,6 +49,8 @@ claude --plugin-dir /absolute/path/to/roblox-game-inspector/plugins/roblox-inspe
 
 Or register the repository's root as a local marketplace using `/plugin marketplace add /absolute/path/to/roblox-game-inspector` followed by the install command above. Check the installed plugin and its skills in Claude. Reopen or reload when needed. See [official plugin documentation](https://code.claude.com/docs/en/plugins/overview).
 
+This is a preview release and an independent community project, not affiliated with Roblox or Anthropic. It does not include a Roblox Studio connection: provide an authorized Studio MCP connection, source files, screenshots or Creator Hub exports separately.
+
 ### Claude chat / Cowork
 
 Build the single modular custom skill archive:
@@ -38,6 +60,25 @@ python3 scripts/package.py
 ```
 
 Upload `dist/roblox-game-inspector-skill.zip` from Claude's custom skill/plugin upload UI. Availability depends on plan/settings. The single skill routes to all 16 modules and includes the reference files. Unlike the Claude Code plugin, it does not depend on namespaced commands. Ask: "Use Roblox Game Inspector to review my onboarding in read-only mode." See [custom skill upload](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+
+## Scanner
+
+| Rule | Severity | Looks for |
+|---|---|---|
+| RGI001 | P3 | Deprecated `wait`, `spawn` and `delay` |
+| RGI002 | P1 | Data store requests without a visible `pcall` |
+| RGI003 | P1 | Client arguments without a visible type check |
+| RGI004 | P0 | Client values added or subtracted on the server |
+| RGI005 | P0 | Purchases confirmed without a visible save |
+| RGI006 | P1 | Endless loops without a visible yield |
+| RGI007 | P2 | Connections piling up inside a loop |
+| RGI008 | P1 | `loadstring` |
+| RGI009 | P2 | Modules required by asset ID |
+| RGI010 | P2 | `InvokeClient` |
+
+Useful options: `--json`, `--rule RGI002`, `--min-confidence high`, `--fail-on P1` for CI, and `--run <folder>` to add results to an audit register. To accept one line, add `-- inspector: ignore RGI001` on it or just above it.
+
+**Limits:** the scanner reads one file at a time and guesses from patterns. It produces false alarms, for example when a `pcall` or a check lives in another module, and it misses problems. A clean scan is not proof that a game is safe.
 
 ## Review commands
 
