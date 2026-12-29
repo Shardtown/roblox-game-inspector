@@ -44,7 +44,7 @@ CASES = {
                ["r.OnClientEvent:Connect(function(n) label.Text = total + n end)",
                 "r.OnServerEvent:Connect(function(p, n) coins[p] += n.value and 1 or 0 end)"]),
     "RGI005": (["M.ProcessReceipt = function(info) give(info) return Enum.ProductPurchaseDecision.PurchaseGranted end",
-                "M:BindReceiptHandler(Enum.ReceiptType.DeveloperProduct, function(i) give(i) return D.PurchaseGranted end)",
+                "M:BindReceiptHandler(Enum.ReceiptType.DeveloperProduct, function(i) give(i) return Enum.ReceiptDecision.Processed end)",
                 "local function onBuy(info) give(info) return D.PurchaseGranted end\nM.ProcessReceipt = onBuy"],
                ["M.ProcessReceipt = function(i) if not saveProfile(i) then return D.NotProcessedYet end return D.PurchaseGranted end"],
                ["M.ProcessReceipt = function(i) return D.NotProcessedYet -- PurchaseGranted\nend"]),

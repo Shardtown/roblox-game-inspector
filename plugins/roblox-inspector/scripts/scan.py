@@ -50,8 +50,8 @@ RULES = {r.id: r for r in (
          "A value sent by the client is added or subtracted on the server.",
          "Let the client send only an identifier or intent. Compute rewards and prices from server data."),
     Rule("RGI005", "receipt-without-visible-save", "monetization", "P0", "medium",
-         "The receipt handler returns PurchaseGranted, but no save is visible in it.",
-         "Persist the purchase first and return PurchaseGranted only if the save succeeded; otherwise NotProcessedYet."),
+         "The receipt handler confirms the purchase, but no save is visible in it.",
+         "Persist the purchase first and confirm it only if the save succeeded; otherwise return NotProcessedYet."),
     Rule("RGI006", "loop-without-yield", "performance", "P1", "medium",
          "This endless loop has no visible yield or exit and may freeze the script or time out.",
          "Add task.wait, or react to an event instead of polling."),
@@ -391,10 +391,11 @@ SAVE = re.compile(r"save|store|persist|record|SetAsync|UpdateAsync|IncrementAsyn
 
 def receipt_without_visible_save(s):
     for i, tok in enumerate(s.t):
-        b = None
+        b, done = None, "PurchaseGranted"
         if tok.text == "ProcessReceipt" and s.text(i + 1) == "=":
             b = s.handler(i + 2)
         elif tok.text == "BindReceiptHandler" and s.text(i + 1) == "(":
+            done = "Processed"       # Enum.ReceiptDecision.Processed
             for j in range(i + 2, s.close(i + 1)):
                 b = s.handler(j)
                 if b:
@@ -402,9 +403,9 @@ def receipt_without_visible_save(s):
         if not b:
             continue
         body = range(b.body, b.end)
-        if any(s.text(j) == "PurchaseGranted" for j in body) and not any(
+        if any(s.text(j) == done for j in body) and not any(
                 s.is_name(j) and SAVE.search(s.text(j)) for j in body):
-            yield i, "PurchaseGranted is returned with no visible save in the handler."
+            yield i, f"{done} is returned with no visible save in the handler."
 
 
 def loop_without_yield(s):
