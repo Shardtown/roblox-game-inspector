@@ -12,3 +12,21 @@ description: "Inspect Roblox Luau scripts, RemoteEvents, modular architecture, r
 - Detect dead or redundant code with call/reference checks, including dynamic requires and runtime asset use. Keep backups and do not remove files merely for count. Profile before optimizing.
 - For an approved fix, reproduce original defect, use minimal diff, run parser/type tests if available, then exercise actual affected client/server behavior and neighboring paths.
 - Output code coverage, concrete paths, observed vs suspected risks, small patches and regression evidence. Compilation is not runtime validation.
+
+## Start with the scanner
+If the source is available as files, run [scan.py](../../scripts/scan.py) on it[]. Open each reported line: keep it, or discard it with a reason. Results are suspicions with `static` proof. If the source is only in Studio or Python is missing, review by hand and say the scanner was not run.
+
+## Checklist
+- [ ] Every OnServerEvent and OnServerInvoke is listed with its arguments and the checks each one gets.
+- [ ] Type, range, NaN, ownership, distance, state and rate are checked on the server where they matter.
+- [ ] No reward, price, damage or stock value comes from the client.
+- [ ] Handlers survive a player who leaves midway: no use of a missing character, profile or leaderstats.
+- [ ] Every long-lived connection, thread and per-player table entry has a cleanup path.
+- [ ] Yielding between a check and its write cannot let a second request through.
+- [ ] Module require order has no cycle and no use before initialization.
+- [ ] No loadstring, unknown asset ID or hidden third-party module runs on the server.
+
+Compare with the [avoid/prefer examples](../../references/luau-patterns.md).
+
+## Output
+One row per issue: `ID | severity | path:line | observed or suspected | impact | smallest fix | proof level`. Then list what was not reviewed and why. An empty table must still state the coverage.

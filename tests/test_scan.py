@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import pathlib
+import re
 import tempfile
 import unittest
 
@@ -113,6 +114,22 @@ class ParserTests(unittest.TestCase):
 
     def test_crlf_and_bom(self):
         self.assertEqual(hits("RGI001", "\ufeffprint(1)\r\nwait(1)\r\n")[0]["line"], 2)
+
+
+class ExampleTests(unittest.TestCase):
+    def test_documented_patterns_match_the_rules(self):
+        """Avoid snippets trigger, prefer snippets stay clean."""
+        text = (S.parent / "references/luau-patterns.md").read_text(encoding="utf-8")
+        blocks = re.findall(r"^(Avoid|Prefer):.*?\n```lua\n(.*?)```", text, re.M | re.S)
+        self.assertEqual(len(blocks), 8)
+        for label, code in blocks:
+            found, uncertain = scan.scan_text("local DataStoreService\n" + code)
+            with self.subTest(label=label, code=code):
+                self.assertFalse(uncertain)
+                if label == "Prefer":
+                    self.assertEqual(found, [])
+                elif "newProfile()" not in code:   # logic error that no rule can see
+                    self.assertTrue(found)
 
 
 class CommandTests(unittest.TestCase):
