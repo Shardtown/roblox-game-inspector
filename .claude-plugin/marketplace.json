@@ -8,7 +8,7 @@
       "name": "roblox-inspector",
       "source": "./plugins/roblox-inspector",
       "description": "Evidence-first Roblox game audits, corrective workflows, QA and launch readiness.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

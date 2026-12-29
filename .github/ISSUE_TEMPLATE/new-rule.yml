@@ -1,0 +1,25 @@
+name: New scanner rule
+description: Suggest a mistake the scanner should find
+labels: [new rule]
+body:
+  - type: textarea
+    id: bad
+    attributes:
+      label: Luau code that should be reported
+      render: lua
+    validations:
+      required: true
+  - type: textarea
+    id: good
+    attributes:
+      label: Similar code that should not be reported
+      render: lua
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What goes wrong for players or developers?
+      description: Link the official Roblox documentation if there is a relevant page.
+    validations:
+      required: true
