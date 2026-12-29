@@ -1,0 +1,26 @@
+P0  Shop.server.luau:9  RGI004 client-value-in-arithmetic  (medium confidence)
+    Client argument 'amount' is added or subtracted directly.
+    Fix: Let the client send only an identifier or intent. Compute rewards and prices from server data.
+
+P0  Shop.server.luau:13  RGI005 receipt-without-visible-save  (medium confidence)
+    PurchaseGranted is returned with no visible save in the handler.
+    Fix: Persist the purchase first and confirm it only if the save succeeded; otherwise return NotProcessedYet.
+
+P1  Data.server.luau:7  RGI002 datastore-without-pcall  (medium confidence)
+    GetAsync is called without a visible pcall.
+    Fix: Wrap the request in pcall, handle failure and retry with a limit. Never treat a failed load as a new profile.
+
+P1  Shop.server.luau:8  RGI003 remote-without-type-check  (medium confidence)
+    Client arguments without a visible type check: amount.
+    Fix: Check typeof, then range, ownership, state and rate on the server before using the value.
+
+P2  Door.server.luau:5  RGI007 connection-in-loop  (low confidence)
+    Connection created inside a loop and not stored.
+    Fix: Connect once outside the loop, or store and disconnect the connection.
+
+P3  Door.server.luau:8  RGI001 legacy-scheduler  (high confidence)
+    Call to deprecated global wait().
+    Fix: Use task.wait, task.spawn, task.defer or task.delay.
+
+6 suspicion(s) in 3 file(s). P0: 2, P1: 2, P2: 1, P3: 1
+Static heuristics only: review each result. No result does not mean no problem.

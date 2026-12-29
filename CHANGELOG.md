@@ -5,6 +5,7 @@
 - `code-review`, `data-review`, `performance-review` and `monetization-review` now have a checklist, scanner step and output format.
 - New avoid/prefer Luau examples in `references/luau-patterns.md`.
 - Packaging reads the version from the plugin manifest.
+- README rewritten around a real example; new deliberately broken sample game with tested scanner output.
 
 ## 0.1.0 — Initial preview
 - 16 focused Claude Code skills and one modular uploadable skill build.

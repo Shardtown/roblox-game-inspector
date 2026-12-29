@@ -132,6 +132,21 @@ class ExampleTests(unittest.TestCase):
                     self.assertTrue(found)
 
 
+class ShowcaseTests(unittest.TestCase):
+    ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+    def test_saved_output_is_current(self):
+        result = scan.scan(self.ROOT / "examples/buggy-game/src")
+        saved = (self.ROOT / "examples/buggy-game/scan-output.txt").read_text(encoding="utf-8")
+        self.assertEqual(scan.render(result), saved.rstrip("\n"))
+
+    def test_readme_lists_every_rule_with_its_severity(self):
+        readme = (self.ROOT / "README.md").read_text(encoding="utf-8")
+        for r in scan.RULES.values():
+            self.assertIn(f"| {r.id} | {r.severity} |", readme)
+        self.assertIn("\n".join(scan.render(scan.scan(self.ROOT / "examples/buggy-game/src")).splitlines()[:3]), readme)
+
+
 class CommandTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
