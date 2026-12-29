@@ -50,3 +50,6 @@ After each batch save stable IDs and work state, source fingerprint/version, com
 
 ## Optional local CLI
 If Python 3.10+ and local file tools are available, use scripts/inspector.py relative to plugin root. `--help` lists commands. It creates local registers, checkpoint/coverage and reports; it never touches Roblox or the network. Can operate manually using templates if unavailable. Store actual raw evidence separately under run/evidence (redacted). For metrics use scripts/metrics.py. Manual Markdown reports are equally valid; never fabricate the CLI's results. Domain instructions are in skills/<name>/SKILL.md. Only load relevant modules.
+
+## Optional Luau scanner
+If source files are available locally, `scripts/scan.py <folder>` relative to plugin root lists suspicions from 10 heuristic rules (`--list-rules`). It only reads files. Its results are `static` evidence at most: open every reported line, discard false positives with a reason, and look for what the rules cannot see. A clean scan is not a passed review. `--run <run directory>` adds results to the local register.
